@@ -137,6 +137,11 @@
     try {
       client = window.supabase.createClient(config.supabaseUrl, config.supabaseKey);
       let { data: { session } } = await client.auth.getSession();
+      if (session) {
+        // A saved login can belong to a removed player: check it, and start fresh if so.
+        const { error } = await client.auth.getUser();
+        if (error) { await client.auth.signOut({ scope: 'local' }).catch(() => {}); session = null; }
+      }
       if (!session) {
         // Each browser gets its own anonymous player account: no email or password needed.
         const { data, error } = await client.auth.signInAnonymously();
