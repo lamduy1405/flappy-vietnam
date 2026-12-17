@@ -13,6 +13,7 @@ A little Flappy Bird-inspired journey through Vietnam. Fly through five cities (
 | `src/config.js` | Your Supabase URL and publishable key |
 | `src/vendor/supabase.js` | Supabase browser library, version 2.119.2 (MIT licence) |
 | `supabase/setup.sql` | Creates the ranking table and its safety rules |
+| `supabase/2-player-accounts.sql` | Adds name + password accounts, so points come back on any device |
 
 ## Run it on your computer
 
@@ -37,5 +38,6 @@ GitHub Pages serves the `main` branch as it is (**Settings > Pages > Deploy from
 
 ## Good to know
 
-- Each browser is one player. A new phone or a cleared browser starts as a new player with zero points.
+- Each player has a name and a password. Logging in on any device brings back their points, best score, purchases and look. Logging out clears that browser, but the account stays safe online.
+- The game screen is wide (16:9). The world is 960 x 540; city artwork is drawn on its original 480 x 640 grid and stretched sideways.
 - Points live in the player's browser and are copied to the ranking. Someone who knows coding could still fake their own numbers, but never another player's.

@@ -15,7 +15,8 @@
       flappy<span class="edition">VIETNAM ADVENTURE</span>
     </div>
     <div class="header-actions">
-    <button class="player-chip" id="change-name" type="button" aria-label="Change your player name"><span class="player-label">Playing as</span> <strong id="player-name">New player</strong></button>
+    <button class="player-chip" id="change-name" type="button" aria-label="Your player account"><span class="player-label">Playing as</span> <strong id="player-name">Not logged in</strong></button>
+    <button class="sound-button" id="logout-button" type="button" hidden>Log out</button>
     <button class="sound-button" id="sound-toggle" type="button" aria-pressed="false" aria-label="Enable sound">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="sound-waves" d="m16 9 6 6m0-6-6 6"/></svg>
       <span id="sound-label">Sound off</span>
@@ -23,37 +24,10 @@
     </div>
   </header>
   <main>
-    <section class="intro-panel" aria-labelledby="page-title">
-      <div class="eyebrow">Five cities. One little bird.</div>
-      <h1 id="page-title">Small wings.<br> <span>Big adventures.</span></h1>
-      <p class="intro">Fly across Vietnam. Find a new view every ten pipes, and turn your flight points into a little extra style.</p>
-      <div class="stats">
-        <div class="stat"><span class="stat-label">Your best</span><span class="stat-value"><span id="best-score">0</span><small>pipes</small></span></div>
-        <div class="stat"><span class="stat-label">This flight</span><span class="stat-value"><span id="current-score">0</span><small>pipes</small></span></div>
-        <div class="stat wallet-stat"><span class="stat-label">Your wallet</span><span class="stat-value"><span id="wallet-balance">0</span><small>pts</small></span></div>
-      </div>
-      <div class="travel-route">
-        <div class="route-heading"><span>YOUR VIETNAM ROUTE</span><span>A NEW CITY EVERY 10 POINTS</span></div>
-        <div class="route-stops" aria-label="Destinations, repeating every 50 points">
-          <span class="route-stop" data-stop="0" aria-current="step">Da Lat</span><span class="route-stop" data-stop="1">Da Nang</span><span class="route-stop" data-stop="2">Hoi An</span><span class="route-stop" data-stop="3">Ho Chi Minh City</span><span class="route-stop" data-stop="4">Ha Noi</span>
-        </div>
-      </div>
-      <div class="boutique-launcher">
-        <canvas id="bird-preview" width="148" height="132" aria-label="Your bird's equipped outfit"></canvas>
-        <div class="boutique-copy"><strong>A little style for your travels.</strong><p>Earn 1 point per pipe. Keep it across rounds.<br>Hats and gear cost 10–20. Characters cost 30–50.</p><button class="small-button" id="open-shop" type="button">Visit bird boutique</button></div>
-      </div>
-      <div class="controls">
-        <h2 class="how-to">The flight manual</h2>
-        <div class="control-row"><kbd>SPACE / ↑</kbd><span>Give those wings a flap</span></div>
-        <div class="control-row"><kbd>CLICK</kbd><span>Or tap anywhere in the sky</span></div>
-        <div class="control-row"><kbd>P / ESC</kbd><span>Take a little breather</span></div>
-      </div>
-      <p class="saving-note" id="saving-note">Points, purchases and outfits are saved in this browser. Your name, best score, wallet and look also appear in the public ranking.</p>
-    </section>
     <section class="game-shell" aria-label="Flappy Bird game">
       <div class="game-bar"><span id="location-name">DA LAT / 01</span><span id="game-status" class="game-status">READY TO FLY</span></div>
       <div class="arena" id="arena" tabindex="0" aria-label="Game area. Press Space or Up Arrow, click, or tap to flap. Press P to pause.">
-        <canvas id="game" width="480" height="640" aria-label="A yellow bird flying between green pipes"></canvas>
+        <canvas id="game" width="960" height="540" aria-label="A yellow bird flying between green pipes"></canvas>
         <div class="hud">
           <span class="score" id="hud-score" hidden aria-hidden="true">0</span>
           <button class="pause-button" id="pause-button" type="button" aria-label="Pause game" hidden><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg></button>
@@ -73,6 +47,39 @@
         </div>
       </div>
       <div class="game-footer"><span id="next-destination">NEXT: DA NANG AT 10</span><span>ONE PIPE = ONE POINT</span></div>
+    </section>
+    <section class="intro-panel" aria-labelledby="page-title">
+      <div class="info-intro">
+      <div class="eyebrow">Five cities. One little bird.</div>
+      <h1 id="page-title">Small wings. <span>Big adventures.</span></h1>
+      <p class="intro">Fly across Vietnam. Find a new view every ten pipes, and turn your flight points into a little extra style.</p>
+      <div class="stats">
+        <div class="stat"><span class="stat-label">Your best</span><span class="stat-value"><span id="best-score">0</span><small>pipes</small></span></div>
+        <div class="stat"><span class="stat-label">This flight</span><span class="stat-value"><span id="current-score">0</span><small>pipes</small></span></div>
+        <div class="stat wallet-stat"><span class="stat-label">Your wallet</span><span class="stat-value"><span id="wallet-balance">0</span><small>pts</small></span></div>
+      </div>
+      </div>
+      <div class="info-travel">
+      <div class="travel-route">
+        <div class="route-heading"><span>YOUR VIETNAM ROUTE</span><span>A NEW CITY EVERY 10 POINTS</span></div>
+        <div class="route-stops" aria-label="Destinations, repeating every 50 points">
+          <span class="route-stop" data-stop="0" aria-current="step">Da Lat</span><span class="route-stop" data-stop="1">Da Nang</span><span class="route-stop" data-stop="2">Hoi An</span><span class="route-stop" data-stop="3">Ho Chi Minh City</span><span class="route-stop" data-stop="4">Ha Noi</span>
+        </div>
+      </div>
+      <div class="boutique-launcher">
+        <canvas id="bird-preview" width="148" height="132" aria-label="Your bird's equipped outfit"></canvas>
+        <div class="boutique-copy"><strong>A little style for your travels.</strong><p>Earn 1 point per pipe. Keep it across rounds.<br>Hats and gear cost 10–20. Characters cost 30–50.</p><button class="small-button" id="open-shop" type="button">Visit bird boutique</button></div>
+      </div>
+      </div>
+      <div class="info-help">
+      <div class="controls">
+        <h2 class="how-to">The flight manual</h2>
+        <div class="control-row"><kbd>SPACE / ↑</kbd><span>Give those wings a flap</span></div>
+        <div class="control-row"><kbd>CLICK</kbd><span>Or tap anywhere in the sky</span></div>
+        <div class="control-row"><kbd>P / ESC</kbd><span>Take a little breather</span></div>
+      </div>
+      <p class="saving-note" id="saving-note">Your points, best score, purchases and look are saved to your player account. Log in on any device to get them back. Your name, best score, wallet and look appear in the public ranking.</p>
+      </div>
     </section>
   </main>
   <section class="ranking" id="ranking" aria-labelledby="ranking-title">
@@ -96,13 +103,22 @@
   </dialog>
   <dialog class="name-dialog" id="name-dialog" aria-labelledby="name-title" aria-describedby="name-message">
     <form id="name-form" novalidate>
-      <span class="shop-kicker">BEFORE YOU TAKE OFF</span>
+      <span class="shop-kicker">YOUR PLAYER ACCOUNT</span>
       <h2 id="name-title">What should we call you?</h2>
-      <p class="name-message" id="name-message" aria-live="polite">Your name shows in the public ranking with your best score, wallet and look.</p>
-      <label class="name-label" for="name-input">Player name</label>
-      <input class="name-input" id="name-input" name="player-name" maxlength="16" autocomplete="nickname" required>
-      <button class="play-button" id="name-save" type="submit">Start flying <span class="button-arrow" aria-hidden="true">→</span></button>
-      <button class="overlay-shop" id="name-close" type="button" hidden>Keep my current name</button>
+      <div class="mode-tabs" id="mode-tabs" role="tablist" aria-label="Account">
+        <button type="button" role="tab" data-mode="new" aria-selected="true">New player</button>
+        <button type="button" role="tab" data-mode="login" aria-selected="false">I have played before</button>
+      </div>
+      <p class="name-message" id="name-message" aria-live="polite">Pick a name and a password. Use them to log in again on any device and get your points back.</p>
+      <div id="name-field">
+        <label class="name-label" for="name-input">Player name</label>
+        <input class="name-input" id="name-input" name="username" maxlength="16" autocomplete="username" required>
+      </div>
+      <label class="name-label" for="password-input">Password <small>(at least 6 characters)</small></label>
+      <input class="name-input" id="password-input" name="password" type="password" maxlength="72" autocomplete="new-password" required>
+      <button class="play-button" id="name-save" type="submit"><span id="name-save-label">Create my player</span> <span class="button-arrow" aria-hidden="true">→</span></button>
+      <button class="overlay-shop" id="guest-button" type="button" hidden>Play as a guest (points stay in this browser)</button>
+      <button class="overlay-shop" id="name-close" type="button" hidden>Cancel</button>
     </form>
   </dialog>
   <p id="announcement" class="sr-only" role="status" aria-live="polite"></p>

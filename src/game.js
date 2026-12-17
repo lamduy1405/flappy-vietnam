@@ -7,8 +7,10 @@
   // Off-screen layer used to fade one city into the next.
   const fadeCanvas = document.createElement('canvas');
   const fadeCtx = fadeCanvas.getContext('2d');
-  const W = 480, H = 640, FLOOR = 564;
-  const BIRD_X = 116, RADIUS = 13, PIPE_WIDTH = 76, GAP = 176;
+  // A wide 16:9 world. City artwork is drawn on its original 480 x 640 grid,
+  // shifted up so its ground line (ART_FLOOR) meets the game's FLOOR, and widened to fill W.
+  const W = 960, H = 540, FLOOR = 470, ART_FLOOR = 564;
+  const BIRD_X = 220, RADIUS = 13, PIPE_WIDTH = 76, GAP = 170;
   const GRAVITY = 1440, FLAP = -430, STEP = 1 / 120;
   const STORAGE_KEY = 'little-arcade-flappy-best-v1';
   const PROGRESS_KEY = 'little-arcade-flappy-progress-v2';
@@ -77,8 +79,8 @@
     try { localStorage.setItem(STORAGE_KEY, String(best)); } catch { /* Legacy compatibility is optional. */ }
     document.dispatchEvent(new CustomEvent('flappy:progress'));
     $('saving-note').textContent = storageAvailable
-      ? 'Points, purchases and outfits are saved in this browser.'
-      : 'Browser saving is unavailable. Points and outfits will last for this tab only.';
+      ? 'Your points, best score, purchases and look are saved to your player account. Log in on any device to get them back.'
+      : 'Browser saving is unavailable here. Log in to keep your points in your account.';
   }
 
   function tone(start, end, duration, delay = 0) {
@@ -153,9 +155,9 @@
   function start() {
     state = 'running';
     score = 0;
-    pipes = [{ x: W + 40, center: 280, passed: false }];
+    pipes = [{ x: BIRD_X + 420, center: 240, passed: false }];
     particles = [];
-    bird = { y: 264, velocity: 0, angle: 0 };
+    bird = { y: 222, velocity: 0, angle: 0 };
     newRecord = false;
     bestAtStart = best;
     accumulator = 0;
@@ -228,7 +230,7 @@
     worldTime += dt;
     if (state === 'ready') {
       if (!reducedMotion) travel += 28 * dt;
-      bird.y = 253 + (reducedMotion ? 0 : Math.sin(worldTime * 3) * 8);
+      bird.y = 215 + (reducedMotion ? 0 : Math.sin(worldTime * 3) * 8);
       return;
     }
     if (state === 'over') {
@@ -250,8 +252,8 @@
     for (const pipe of pipes) pipe.x -= speed * dt;
     const lastPipe = pipes[pipes.length - 1];
     if (lastPipe.x < W - 164) {
-      const change = (Math.random() - 0.5) * 200;
-      pipes.push({ x:lastPipe.x + 246, center:Math.max(155, Math.min(409, lastPipe.center + change)), passed:false });
+      const change = (Math.random() - 0.5) * 170;
+      pipes.push({ x:lastPipe.x + 246, center:Math.max(130, Math.min(FLOOR - 130, lastPipe.center + change)), passed:false });
     }
     pipes = pipes.filter(pipe => pipe.x + PIPE_WIDTH > -16);
     if (bird.y - RADIUS < 0 || bird.y + RADIUS > FLOOR) { die(); return; }
@@ -296,12 +298,12 @@
     ctx.closePath(); ctx.fill();
   }
   function hill(color, baseline, amplitude, offset) {
-    ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0,FLOOR);
+    ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0,ART_FLOOR);
     for (let x=0; x<=W+8; x+=8) {
       const height = baseline + Math.sin((x + travel * 0.08 + offset) * 0.014) * amplitude;
       ctx.lineTo(x,Math.round(height/8)*8);
     }
-    ctx.lineTo(W,FLOOR); ctx.closePath(); ctx.fill();
+    ctx.lineTo(W,ART_FLOOR); ctx.closePath(); ctx.fill();
   }
   function pine(x, base, scale=1) {
     paint('#77916d',x-3*scale,base-29*scale,6*scale,29*scale);
@@ -314,46 +316,56 @@
       for (let col=x+8;col<x+width-5;col+=13) paint(windowColor,col,row,5,7);
     }
   }
+  // Draw a landmark moved sideways, so it sits in the wide view instead of the far left.
+  function at(dx, draw) { ctx.save(); ctx.translate(dx, 0); draw(); ctx.restore(); }
+  const across = spacing => Math.ceil(W / spacing) + 1;
   function daLat() {
     hill('#aec5b0',360,39,20);
     hill('#9ab59d',418,32,160);
     paint('#b8d2c3',0,478,W,86);
     paint('#a8c5b7',0,519,W,45);
-    for (let i=-1;i<8;i++) pine(i*87-(travel*.15%87),514+(i%2)*22,.72+(i%3)*.1);
+    for (let i=-1;i<across(87);i++) pine(i*87-(travel*.15%87),514+(i%2)*22,.72+(i%3)*.1);
     // A yellow, three-gabled station among pine hills and the lake.
-    paint('#d6c78c',256,471,172,59);
-    for (let i=0;i<3;i++) {
-      const x=253+i*59;
-      polygon('#92775e',[[x,474],[x+30,438],[x+60,474]]);
-      polygon('#bd9b6a',[[x+10,472],[x+30,449],[x+50,472]]);
-      paint('#70857a',x+23,482,15,31);
-      paint('#e3d6a1',x+27,482,3,31);
-    }
+    at(330, () => {
+      paint('#d6c78c',256,471,172,59);
+      for (let i=0;i<3;i++) {
+        const x=253+i*59;
+        polygon('#92775e',[[x,474],[x+30,438],[x+60,474]]);
+        polygon('#bd9b6a',[[x+10,472],[x+30,449],[x+50,472]]);
+        paint('#70857a',x+23,482,15,31);
+        paint('#e3d6a1',x+27,482,3,31);
+      }
+    });
     paint('#8ea78b',0,547,W,17);
-    pine(40,564,1.12); pine(462,564,.97);
+    pine(40,564,1.12); pine(470,564,.9); pine(W-30,564,1.05);
     paint('#e4eddb',0,397,W,12);
     paint('#dbe8d5',0,416,W,7);
   }
   function daNang() {
     polygon('#a8caca',[[0,429],[0,386],[33,374],[61,340],[91,354],[124,419],[159,429]]);
     paint('#9fc9d3',0,438,W,126);
-    for (let i=0;i<9;i++) building(i*58,405-(i%3)*20,34,54+(i%3)*20,'#aac8ca','#d9e8d9');
+    for (let i=0;i<across(58);i++) building(i*58,405-(i%3)*20,34,54+(i%3)*20,'#aac8ca','#d9e8d9');
     paint('#8ebdc9',0,483,W,81);
     for (let x=23;x<W;x+=92) paint('#b8d9d9',x-(travel*.1%30),532,53,3);
     // The gold dragon curves above the Han River bridge deck.
     for (let x=43;x<W;x+=93) paint('#adab86',x,499,9,57);
     paint('#c79e65',0,496,W,10); paint('#ebc878',0,494,W,4);
     ctx.strokeStyle='#ba955c'; ctx.lineWidth=17; ctx.beginPath();
-    ctx.moveTo(-15,492); ctx.bezierCurveTo(58,497,62,439,126,454);
-    ctx.bezierCurveTo(184,468,197,420,254,453); ctx.bezierCurveTo(307,486,328,441,375,450); ctx.stroke();
+    // The dragon's body is stretched across the wide view; its head keeps its shape.
+    const sx = 2, dragon = [[-15,492],[58,497,62,439,126,454],[184,468,197,420,254,453],[307,486,328,441,375,450]];
+    ctx.moveTo(dragon[0][0]*sx, dragon[0][1]);
+    for (const [a,b,c,d,e,f] of dragon.slice(1)) ctx.bezierCurveTo(a*sx,b,c*sx,d,e*sx,f);
+    ctx.stroke();
     ctx.strokeStyle='#efd183'; ctx.lineWidth=10; ctx.stroke();
-    polygon('#e7bd6d',[[367,438],[391,433],[410,443],[402,460],[373,461]]);
-    polygon('#bc9257',[[384,436],[381,421],[393,434],[401,424],[402,440]]);
-    paint('#7b8c75',397,443,4,4); paint('#e6bf75',405,450,16,5);
+    at(375*sx-375, () => {
+      polygon('#e7bd6d',[[367,438],[391,433],[410,443],[402,460],[373,461]]);
+      polygon('#bc9257',[[384,436],[381,421],[393,434],[401,424],[402,440]]);
+      paint('#7b8c75',397,443,4,4); paint('#e6bf75',405,450,16,5);
+    });
   }
   function hoiAn() {
     paint('#e9d5b0',0,350,W,214);
-    for (let i=-1;i<8;i++) {
+    for (let i=-1;i<across(77);i++) {
       const x=i*77-(travel*.11%77), top=392+(i%3)*13;
       paint(i%2?'#dfbd75':'#e9cc83',x,top,71,116);
       polygon('#9e7960',[[x-5,top+4],[x+12,top-17],[x+59,top-17],[x+77,top+4]]);
@@ -364,18 +376,20 @@
     paint('#b3bd9f',0,509,W,55);
     paint('#c7c7a8',0,533,W,5);
     // A covered old-town bridge and lantern strings.
-    paint('#987a61',210,484,202,12);
-    for (let x=220;x<414;x+=43) paint('#a1886d',x,492,8,37);
-    paint('#d9bd86',217,458,188,28);
-    for (let x=225;x<405;x+=25) paint('#8f7960',x,460,5,26);
-    polygon('#916b58',[[198,459],[223,442],[390,442],[421,459],[410,465],[207,465]]);
-    paint('#bd8b65',221,445,169,5);
+    at(360, () => {
+      paint('#987a61',210,484,202,12);
+      for (let x=220;x<414;x+=43) paint('#a1886d',x,492,8,37);
+      paint('#d9bd86',217,458,188,28);
+      for (let x=225;x<405;x+=25) paint('#8f7960',x,460,5,26);
+      polygon('#916b58',[[198,459],[223,442],[390,442],[421,459],[410,465],[207,465]]);
+      paint('#bd8b65',221,445,169,5);
+    });
     for (let row=0;row<2;row++) {
-      const ly=133+row*58;
+      const ly=150+row*58;
       ctx.strokeStyle='#a59278'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(-5,ly-19);
-      ctx.quadraticCurveTo(240,ly+22,485,ly-17); ctx.stroke();
-      for (let i=0;i<7;i++) {
-        const x=27+i*74+(row?30:0), y=ly+Math.sin(i*.55)*12;
+      ctx.quadraticCurveTo(W/2,ly+22,W+5,ly-17); ctx.stroke();
+      for (let i=0;i<Math.ceil(W/74);i++) {
+        const x=27+i*74+(row?30:0), u=(x+6)/W, y=ly-19+2*u*(1-u)*41+u*u*2+14;
         paint('#aa9076',x+5,y-15,1,18);
         paint(['#d39379','#d7aa74','#bc8d91'][i%3],x,y,12,17);
         paint('#edcc99',x+4,y+1,4,15); paint('#b89174',x+4,y+17,3,5);
@@ -385,16 +399,18 @@
   }
   function hoChiMinh() {
     paint('#d2d7dd',0,372,W,192);
-    for (let i=0;i<10;i++) building(i*53,415-(i%4)*23,39,137+(i%4)*23,i%2?'#aab8bc':'#b7c3c6','#d9dfd8');
+    for (let i=0;i<across(53);i++) building(i*53,415-(i%4)*23,39,137+(i%4)*23,i%2?'#aab8bc':'#b7c3c6','#d9dfd8');
     // Landmark 81's stepped spire and Bitexco's projecting helipad.
-    for (let i=0;i<7;i++) {
-      const x=329+i*5, y=489-i*28, width=74-i*9;
-      paint(i%2?'#8fa6b1':'#99afba',x,y,width,70);
-      paint('#c7d8d8',x+6,y+4,3,64);
-    }
-    paint('#a4bac0',362,264,5,34); paint('#b3c9cb',364,249,2,22);
-    polygon('#8fa6af',[[179,532],[187,375],[203,347],[220,377],[225,532]]);
-    paint('#c2d4d4',193,380,4,145); paint('#8b9fa8',209,389,39,6); paint('#c6d7d6',217,384,24,5);
+    at(330, () => {
+      for (let i=0;i<7;i++) {
+        const x=329+i*5, y=489-i*28, width=74-i*9;
+        paint(i%2?'#8fa6b1':'#99afba',x,y,width,70);
+        paint('#c7d8d8',x+6,y+4,3,64);
+      }
+      paint('#a4bac0',362,264,5,34); paint('#b3c9cb',364,249,2,22);
+      polygon('#8fa6af',[[179,532],[187,375],[203,347],[220,377],[225,532]]);
+      paint('#c2d4d4',193,380,4,145); paint('#8b9fa8',209,389,39,6); paint('#c6d7d6',217,384,24,5);
+    });
     paint('#a4b9b7',0,535,W,29);
     for (let x=12;x<W;x+=61) {
       paint('#829e8b',x,535,28,14); paint('#8fa995',x-5,527,36,13); paint('#799580',x+12,547,4,17);
@@ -402,26 +418,28 @@
   }
   function haNoi() {
     paint('#c4cbb0',0,384,W,180);
-    for (let i=0;i<8;i++) {
+    for (let i=0;i<across(67);i++) {
       const x=i*67, y=402+(i%2)*16;
       paint(i%2?'#c5b78f':'#d9c79c',x,y,59,48);
       polygon('#a38e70',[[x-3,y+2],[x+29,y-14],[x+63,y+2]]);
       paint('#9da68a',x+12,y+15,12,25); paint('#9da68a',x+36,y+15,10,18);
     }
     paint('#9fbcae',0,453,W,111);
-    for (let i=0;i<8;i++) paint('#c6d4b7',i*69-(travel*.07%20),508+(i%3)*17,43,3);
+    for (let i=0;i<across(69);i++) paint('#c6d4b7',i*69-(travel*.07%20),508+(i%3)*17,43,3);
     // Turtle Tower in Hoan Kiem Lake, with a red bridge to the left.
-    paint('#a5ae84',277,531,100,7);
-    for (const [x,y,w,h] of [[291,499,72,33],[299,475,57,27],[308,454,39,23]]) {
-      paint('#d4c79e',x,y,w,h); paint('#a99d79',x-4,y,w+8,4);
-      paint('#8d9a80',x+10,y+10,9,14); paint('#8d9a80',x+w-20,y+10,9,14);
-    }
-    polygon('#a99a76',[[302,455],[327,441],[353,455]]);
-    paint('#d6c59b',323,433,7,12);
-    ctx.strokeStyle='#ad7c65'; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(56,515); ctx.quadraticCurveTo(135,471,213,512); ctx.stroke();
-    ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(56,502); ctx.quadraticCurveTo(135,462,213,499); ctx.stroke();
-    for (let i=0;i<8;i++) paint('#ad7c65',63+i*20,489+Math.abs(i-3.5)*4,3,18);
-    for (const x of [-5,441]) {
+    at(340, () => {
+      paint('#a5ae84',277,531,100,7);
+      for (const [x,y,w,h] of [[291,499,72,33],[299,475,57,27],[308,454,39,23]]) {
+        paint('#d4c79e',x,y,w,h); paint('#a99d79',x-4,y,w+8,4);
+        paint('#8d9a80',x+10,y+10,9,14); paint('#8d9a80',x+w-20,y+10,9,14);
+      }
+      polygon('#a99a76',[[302,455],[327,441],[353,455]]);
+      paint('#d6c59b',323,433,7,12);
+      ctx.strokeStyle='#ad7c65'; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(56,515); ctx.quadraticCurveTo(135,471,213,512); ctx.stroke();
+      ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(56,502); ctx.quadraticCurveTo(135,462,213,499); ctx.stroke();
+      for (let i=0;i<8;i++) paint('#ad7c65',63+i*20,489+Math.abs(i-3.5)*4,3,18);
+    });
+    for (const x of [-5,330,W-39]) {
       paint('#7b9676',x+15,422,9,142);
       paint('#a7b58d',x-22,410,73,45); paint('#99ac83',x-10,390,55,39); paint('#b4bc91',x-20,444,72,26);
     }
@@ -447,13 +465,16 @@
   function sceneFor(index) {
     const destination = DESTINATIONS[index];
     paint(destination.sky,0,0,W,H);
-    paint(destination.horizon,0,330,W,FLOOR-330);
-    paint('#f1e8b6',376,64,40,40); paint('#f6efc9',383,71,26,26);
-    for (let i = 0; i < 5; i++) {
-      const x = ((i * 153 + 40 - travel * 0.13) % 765 + 765) % 765 - 90;
-      cloud(x, 85 + (i % 3) * 69, 0.8 + (i % 2) * 0.5);
+    paint('#f1e8b6',W-160,44,40,40); paint('#f6efc9',W-153,51,26,26);
+    const wrap = W + 285;
+    for (let i = 0; i < 8; i++) {
+      const x = ((i * 153 + 40 - travel * 0.13) % wrap + wrap) % wrap - 90;
+      cloud(x, 48 + (i % 3) * 52, 0.8 + (i % 2) * 0.5);
     }
+    ctx.save(); ctx.translate(0, FLOOR - ART_FLOOR);
+    paint(destination.horizon,0,330,W,ART_FLOOR-330);
     [daLat,daNang,hoiAn,hoChiMinh,haNoi][index]();
+    ctx.restore();
   }
   function drawPipe(pipe) {
     const x = Math.round(pipe.x), top = Math.round(pipe.center - GAP / 2), bottom = Math.round(pipe.center + GAP / 2);
@@ -756,9 +777,26 @@
     }
     return clean;
   }
+  const safeCount = value => validCount(value) ? value : 0;
+  // Replace this browser's progress with a saved account (after logging in).
+  function setProgress(saved) {
+    progress.wallet = safeCount(saved.wallet);
+    progress.totalEarned = Math.max(safeCount(saved.totalEarned), progress.wallet);
+    best = safeCount(saved.best);
+    progress.owned = Array.isArray(saved.owned) ? [...new Set(saved.owned.filter(id => ITEMS.some(item => item.id === id)))] : [];
+    progress.equipped = {};
+    const look = cleanLook(saved.equipped);
+    for (const slot of SLOTS) if (look[slot] && progress.owned.includes(look[slot])) progress.equipped[slot] = look[slot];
+    saveProgress(); updateScore(); refreshPreviews();
+    if ($('shop-dialog').open) renderShop();
+  }
   window.FlappyGame = Object.freeze({
-    progress: () => ({ wallet:progress.wallet, totalEarned:progress.totalEarned, best, equipped:cleanLook(progress.equipped) }),
-    drawLook: (target, look) => drawPreview(target, cleanLook(look), 1.25)
+    progress: () => ({ wallet:progress.wallet, totalEarned:progress.totalEarned, best, owned:[...progress.owned], equipped:cleanLook(progress.equipped) }),
+    drawLook: (target, look) => drawPreview(target, cleanLook(look), 1.25),
+    setProgress,
+    resetProgress: () => setProgress({ wallet:0, totalEarned:0, best:0, owned:[], equipped:{} }),
+    pause: () => pause(),
+    announce: text => announce(text)
   });
   $('play-button').addEventListener('click', event => { event.stopPropagation(); action(); });
   $('arena').addEventListener('pointerdown', event => {
