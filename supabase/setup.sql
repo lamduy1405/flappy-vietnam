@@ -16,7 +16,7 @@ create table if not exists public.players (
 create unique index if not exists players_name_unique on public.players (lower(name));
 
 create or replace function public.players_touch() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = '' as $$
 begin
   new.updated_at := now();
   return new;
@@ -35,8 +35,8 @@ create policy "Anyone can read the ranking" on public.players
 
 drop policy if exists "Players add their own row" on public.players;
 create policy "Players add their own row" on public.players
-  for insert to authenticated with check (id = auth.uid());
+  for insert to authenticated with check (id = (select auth.uid()));
 
 drop policy if exists "Players change their own row" on public.players;
 create policy "Players change their own row" on public.players
-  for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
+  for update to authenticated using (id = auth.uid()) with check (id = (select auth.uid()));

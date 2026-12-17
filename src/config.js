@@ -3,6 +3,6 @@
 // rules in supabase/setup.sql decide what each player may change.
 // Leave them empty and the game still works, without the online ranking.
 window.FLAPPY_CONFIG = {
-  supabaseUrl: '',
-  supabaseKey: ''
+  supabaseUrl: 'https://reamjlbtqjjzzkydgnez.supabase.co',
+  supabaseKey: 'sb_publishable_TBqFjjJpTpNlFlIg9RmmUQ_7TztHxD3'
 };
