@@ -13,7 +13,6 @@ A little Flappy Bird-inspired journey through Vietnam. Fly through five cities (
 | `src/config.js` | Your Supabase URL and publishable key |
 | `src/vendor/supabase.js` | Supabase browser library, version 2.119.2 (MIT licence) |
 | `supabase/setup.sql` | Creates the ranking table and its safety rules |
-| `.github/workflows/deploy.yml` | Puts the game on GitHub Pages after every push to `main` |
 
 ## Run it on your computer
 
@@ -32,9 +31,9 @@ Then open http://127.0.0.1:5173
 
 Never put the **secret** or **service_role** key in this project. The publishable key is safe in a public page because the rules in `setup.sql` only let each player change their own row.
 
-## Publish it on GitHub Pages (one time)
+## Live game
 
-In the GitHub repository: **Settings > Pages > Build and deployment > Source: GitHub Actions**. After that, every push to `main` updates the live game at `https://<your-username>.github.io/<repository-name>/`.
+GitHub Pages serves the `main` branch as it is (**Settings > Pages > Deploy from a branch > main, / (root)**). Every push to `main` updates https://lamduy1405.github.io/flappy-vietnam/ within a minute or two. No build step is needed.
 
 ## Good to know
 
