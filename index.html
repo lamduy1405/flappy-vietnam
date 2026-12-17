@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5ed">
+  <title>Flappy — A little Vietnam adventure</title>
+  <meta name="claude:search" content="A pixel-art flappy bird arcade game where a small yellow bird flies between green pipes across five Vietnamese cities: Da Lat, Da Nang, Hoi An, Ho Chi Minh City and Ha Noi. Tap, click or press Space to flap. The scene fades to a new city every ten pipes. Each pipe earns a point to spend in a boutique on hats, outfits, gear or whole new characters like a ninja, a wizard, a smug shiba or a tiny dino.">
+  <link rel="stylesheet" href="./src/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="#466343" d="M7 4h9v3h3v3h3v5h-4v3h-3v3H6v-3H3V9h4z"/><path fill="#e4c567" d="M7 7h9v3h3v5h-4v3H6v-3H5v-5h2z"/><path fill="#fffbe4" d="M13 7h4v5h-4z"/><path fill="#263d32" d="M15 8h2v3h-2z"/><path fill="#d79250" d="M16 13h6v2h-6z"/><path fill="#f5df91" d="M4 11h6v4H4z"/></svg>
+      flappy<span class="edition">VIETNAM ADVENTURE</span>
+    </div>
+    <div class="header-actions">
+    <button class="player-chip" id="change-name" type="button" aria-label="Change your player name"><span class="player-label">Playing as</span> <strong id="player-name">New player</strong></button>
+    <button class="sound-button" id="sound-toggle" type="button" aria-pressed="false" aria-label="Enable sound">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="sound-waves" d="m16 9 6 6m0-6-6 6"/></svg>
+      <span id="sound-label">Sound off</span>
+    </button>
+    </div>
+  </header>
+  <main>
+    <section class="intro-panel" aria-labelledby="page-title">
+      <div class="eyebrow">Five cities. One little bird.</div>
+      <h1 id="page-title">Small wings.<br> <span>Big adventures.</span></h1>
+      <p class="intro">Fly across Vietnam. Find a new view every ten pipes, and turn your flight points into a little extra style.</p>
+      <div class="stats">
+        <div class="stat"><span class="stat-label">Your best</span><span class="stat-value"><span id="best-score">0</span><small>pipes</small></span></div>
+        <div class="stat"><span class="stat-label">This flight</span><span class="stat-value"><span id="current-score">0</span><small>pipes</small></span></div>
+        <div class="stat wallet-stat"><span class="stat-label">Your wallet</span><span class="stat-value"><span id="wallet-balance">0</span><small>pts</small></span></div>
+      </div>
+      <div class="travel-route">
+        <div class="route-heading"><span>YOUR VIETNAM ROUTE</span><span>A NEW CITY EVERY 10 POINTS</span></div>
+        <div class="route-stops" aria-label="Destinations, repeating every 50 points">
+          <span class="route-stop" data-stop="0" aria-current="step">Da Lat</span><span class="route-stop" data-stop="1">Da Nang</span><span class="route-stop" data-stop="2">Hoi An</span><span class="route-stop" data-stop="3">Ho Chi Minh City</span><span class="route-stop" data-stop="4">Ha Noi</span>
+        </div>
+      </div>
+      <div class="boutique-launcher">
+        <canvas id="bird-preview" width="148" height="132" aria-label="Your bird's equipped outfit"></canvas>
+        <div class="boutique-copy"><strong>A little style for your travels.</strong><p>Earn 1 point per pipe. Keep it across rounds.<br>Hats and gear cost 10–20. Characters cost 30–50.</p><button class="small-button" id="open-shop" type="button">Visit bird boutique</button></div>
+      </div>
+      <div class="controls">
+        <h2 class="how-to">The flight manual</h2>
+        <div class="control-row"><kbd>SPACE / ↑</kbd><span>Give those wings a flap</span></div>
+        <div class="control-row"><kbd>CLICK</kbd><span>Or tap anywhere in the sky</span></div>
+        <div class="control-row"><kbd>P / ESC</kbd><span>Take a little breather</span></div>
+      </div>
+      <p class="saving-note" id="saving-note">Points, purchases and outfits are saved in this browser. Your name, best score, wallet and look also appear in the public ranking.</p>
+    </section>
+    <section class="game-shell" aria-label="Flappy Bird game">
+      <div class="game-bar"><span id="location-name">DA LAT / 01</span><span id="game-status" class="game-status">READY TO FLY</span></div>
+      <div class="arena" id="arena" tabindex="0" aria-label="Game area. Press Space or Up Arrow, click, or tap to flap. Press P to pause.">
+        <canvas id="game" width="480" height="640" aria-label="A yellow bird flying between green pipes"></canvas>
+        <div class="hud">
+          <span class="score" id="hud-score" hidden aria-hidden="true">0</span>
+          <button class="pause-button" id="pause-button" type="button" aria-label="Pause game" hidden><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg></button>
+        </div>
+        <div class="destination-toast" id="destination-toast" aria-hidden="true"><small>NEXT STOP, NEW ADVENTURE</small><strong id="destination-title">Da Nang</strong></div>
+        <div class="overlay" id="overlay">
+          <div class="overlay-card">
+            <p class="card-eyebrow" id="card-eyebrow">The sky is calling</p>
+            <h2 id="card-title">Ready, little bird?</h2>
+            <p class="description" id="card-description">Flap through the gaps.<br>Keep your wings off the pipes.</p>
+            <div class="round-score" id="round-score" hidden><div><span>Score</span><strong id="final-score">0</strong></div><div><span>Best</span><strong id="final-best">0</strong></div></div>
+            <p class="round-earnings" id="round-earnings" hidden><strong id="earned-points">+0</strong> points saved to your wallet</p>
+            <button class="play-button" id="play-button" type="button"><span id="play-label">Let's fly</span><span class="button-arrow" aria-hidden="true">→</span></button>
+            <button class="overlay-shop" id="overlay-shop" type="button">Dress your bird</button>
+            <div class="card-hint" id="card-hint">or press SPACE to start</div>
+          </div>
+        </div>
+      </div>
+      <div class="game-footer"><span id="next-destination">NEXT: DA NANG AT 10</span><span>ONE PIPE = ONE POINT</span></div>
+    </section>
+  </main>
+  <section class="ranking" id="ranking" aria-labelledby="ranking-title">
+    <div class="ranking-top">
+      <div><span class="shop-kicker">EVERY PLAYER, ONE SKY</span><h2 id="ranking-title">Players ranking</h2></div>
+      <div class="sort-buttons" role="group" aria-label="Sort the ranking">
+        <button type="button" data-sort="best" aria-pressed="true">Best score</button>
+        <button type="button" data-sort="wallet" aria-pressed="false">Wallet</button>
+      </div>
+    </div>
+    <p class="ranking-status" id="ranking-status" role="status">Loading the ranking…</p>
+    <ol class="ranking-list" id="ranking-list"></ol>
+    <p class="my-place" id="my-place"></p>
+  </section>
+  <footer class="page-footer"><span>A little Flappy Bird-inspired journey through Vietnam.</span><span>FIVE CITIES. ENDLESS LITTLE ADVENTURES.</span></footer>
+  <dialog class="shop-dialog" id="shop-dialog" aria-labelledby="shop-title" aria-describedby="shop-description">
+    <div class="shop-top"><div><span class="shop-kicker">THE LITTLE TRAVEL WARDROBE</span><h2 id="shop-title">Bird boutique</h2></div><button class="close-shop" id="close-shop" type="button" aria-label="Close bird boutique">×</button></div>
+    <div class="shop-summary"><canvas id="shop-preview" width="192" height="156" aria-label="Live preview of your bird's outfit"></canvas><div><div class="shop-points"><span id="shop-wallet">0</span> <small>points to spend</small></div><p id="shop-description">Dress your bird, or fly as someone new.<br>Style only. Everyone flies the same.</p></div></div>
+    <div class="shop-grid" id="shop-grid"></div>
+    <p class="shop-message" id="shop-message" role="status" aria-live="polite">Pass pipes to earn points. Your purchases stay yours.</p>
+  </dialog>
+  <dialog class="name-dialog" id="name-dialog" aria-labelledby="name-title" aria-describedby="name-message">
+    <form id="name-form" novalidate>
+      <span class="shop-kicker">BEFORE YOU TAKE OFF</span>
+      <h2 id="name-title">What should we call you?</h2>
+      <p class="name-message" id="name-message" aria-live="polite">Your name shows in the public ranking with your best score, wallet and look.</p>
+      <label class="name-label" for="name-input">Player name</label>
+      <input class="name-input" id="name-input" name="player-name" maxlength="16" autocomplete="nickname" required>
+      <button class="play-button" id="name-save" type="submit">Start flying <span class="button-arrow" aria-hidden="true">→</span></button>
+      <button class="overlay-shop" id="name-close" type="button" hidden>Keep my current name</button>
+    </form>
+  </dialog>
+  <p id="announcement" class="sr-only" role="status" aria-live="polite"></p>
+  <script src="./src/vendor/supabase.js" defer></script>
+  <script src="./src/config.js" defer></script>
+  <script src="./src/game.js" defer></script>
+  <script src="./src/online.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "flappy-vietnam",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A little Flappy Bird-inspired journey through Vietnam, with an online players ranking.",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/serve.mjs --dist"
+  }
+}
